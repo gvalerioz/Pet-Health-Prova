@@ -1,7 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+
+interface IAjustarContato {
+    id: string
+    tipo: "EXCLUIR"
+}
 
 const regrasContato = z.object({
     nomeCompleto: z.string().min(1, "Campo obrigatório"),
@@ -11,16 +16,48 @@ const regrasContato = z.object({
 
 type TipoFormulario = z.infer<typeof regrasContato>
 
+interface TipoContato {
+    id: string
+    nomeCompleto: string
+    email: string
+    telefone: string
+}
+
+
 export function ConnectHub() {
-    const [contatos, setContatos] = useState<TipoFormulario[]>([])
+    const [contatos, setContatos] = useState<TipoContato[]>([])
+    const [mostrarModal, setMostrarModal] = useState(false)
+    const [idContatoSelecionado, setIdContatoSelecionado] = useState("")
+
+    useEffect(() => {
+        const contatosArmazenados = localStorage.getItem('contatos')
+        if (contatosArmazenados === null) {
+            return setContatos([])
+        }
+        setContatos(JSON.parse(contatosArmazenados))
+    }, [])
 
     const { handleSubmit, register, reset, formState: { errors } } = useForm<TipoFormulario>({
         resolver: zodResolver(regrasContato),
     })
 
     function enviaFormulario(valoresInput: TipoFormulario) {
-        setContatos((prev) => [...prev, valoresInput])
+        const novoContato: TipoContato = {
+            ...valoresInput,
+            id: Math.random().toString(36).substring(2, 9)
+        }
+        const novosContatos = [...contatos, novoContato]
+        setContatos(novosContatos)
+        localStorage.setItem('contatos', JSON.stringify(novosContatos))
         reset()
+    }
+
+    function ajustarContato({ id, tipo }: IAjustarContato) {
+        if (tipo === "EXCLUIR") {
+            const novoArrayContatos = contatos.filter(contato => contato.id !== id)
+            setContatos(novoArrayContatos)
+            localStorage.setItem('contatos', JSON.stringify(novoArrayContatos))
+        }
     }
 
     return (
@@ -31,27 +68,21 @@ export function ConnectHub() {
                 <div>
                     <label htmlFor="nomeCompleto" className="flex flex-col gap-2 w-full h-25">Nome Completo
                         <input type="text" className="p-2 border" placeholder="João Silva" {...register("nomeCompleto")} />
-                        {errors.nomeCompleto && (
-                            <span className="text-red-500 text-sm">{errors.nomeCompleto.message}</span>
-                        )}
+                        {errors.nomeCompleto && (<span className="text-red-500 text-sm">{errors.nomeCompleto.message}</span>)}
                     </label>
                 </div>
 
                 <div>
                     <label htmlFor="email" className="flex flex-col gap-2 w-full h-25">E-mail
                         <input type="text" className="p-2 border" placeholder="exemplo@email.com" {...register("email")} />
-                        {errors.email && (
-                            <span className="text-red-500 text-sm">{errors.email.message}</span>
-                        )}
+                        {errors.email && (<span className="text-red-500 text-sm">{errors.email.message}</span>)}
                     </label>
                 </div>
 
                 <div>
                     <label htmlFor="telefone" className="flex flex-col gap-2 w-full h-25">Telefone
                         <input type="text" className="p-2 border" placeholder="(00) 0000-0000" {...register("telefone")} />
-                        {errors.telefone && (
-                            <span className="text-red-500 text-sm">{errors.telefone.message}</span>
-                        )}
+                        {errors.telefone && (<span className="text-red-500 text-sm">{errors.telefone.message}</span>)}
                     </label>
                 </div>
 
@@ -61,15 +92,36 @@ export function ConnectHub() {
                 </div>
             </form>
 
-            <div className="mt-8">
-                {contatos.map((contato, index) => (
-                    <div key={index} className="flex flex-col justify-center text-left bg-gray-100 p-3 mb-2 rounded">
-                        <p className="text-lg">Nome: {contato.nomeCompleto}</p>
-                        <p className="text-lg">E-mail: {contato.email}</p>
-                        <p className="text-lg">Telefone: {contato.telefone}</p>
+            <div className="mt-10">
+                {contatos.map((contato) => (
+                    <div key={contato.id} className="flex justify-between items-center bg-gray-100 p-3 mb-2 rounded gap-8">
+                        <div className="flex flex-col">
+                            <p className="text-lg">Nome: {contato.nomeCompleto}</p>
+                            <p className="text-lg">E-mail: {contato.email}</p>
+                            <p className="text-lg">Telefone: {contato.telefone}</p>
+                        </div>
+                        <button className="bg-red-500 text-zinc-50 px-3 py-1 rounded-md" onClick={() => {
+                            setIdContatoSelecionado(contato.id)
+                            setMostrarModal(true)
+                        }}>Apagar</button>
                     </div>
                 ))}
             </div>
+
+            {mostrarModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+                    <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col gap-2">
+                        <h2 className="text-xl font-bold">Confirmar exclusão</h2>
+                        <p>Deseja realmente apagar este contato?</p>
+                        <div className="flex justify-end gap-4">
+                            <button className="bg-gray-300 px-4 py-2 rounded-md" onClick={() => setMostrarModal(false)}> Não</button>
+                            <button className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md"onClick={() => {
+                                ajustarContato({ id: idContatoSelecionado, tipo: "EXCLUIR" }) 
+                                 setMostrarModal(false)}}> Sim</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

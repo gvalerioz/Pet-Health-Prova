@@ -1,7 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+
+interface TipoMovimento extends TipoFormulario {
+    id: string
+}
 
 const regrasMovimento = z.object({
     descricao: z.string().min(1, "Campo obrigatório"),
@@ -11,18 +15,27 @@ const regrasMovimento = z.object({
 
 type TipoFormulario = z.infer<typeof regrasMovimento>
 
+
+
 export function MoneyFlow() {
-    const [movimentos, setMovimentos] = useState<TipoFormulario[]>([])
-    
+    const [movimentos, setMovimentos] = useState<TipoMovimento[]>([])
+
+    useEffect(() => {
+        const movimentosArmazenados = localStorage.getItem('movimentos')
+        if (movimentosArmazenados === null) {
+            return setMovimentos([])
+        }
+        setMovimentos(JSON.parse(movimentosArmazenados))
+    }, [])
+
     let saldoPositivo = 0
     let saldoNegativo = 0
 
     for (let i = 0; i < movimentos.length; i++) {
         if (movimentos[i].tipo === "entrada") {
-            saldoPositivo = saldoPositivo + movimentos[i].valor
-        } else {
-            saldoNegativo = saldoNegativo + movimentos[i].valor
+            { saldoPositivo = saldoPositivo + movimentos[i].valor }
         }
+        else { saldoNegativo = saldoNegativo + movimentos[i].valor }
     }
 
     const saldoTotal = saldoPositivo - saldoNegativo
@@ -33,7 +46,13 @@ export function MoneyFlow() {
     })
 
     function enviaFormulario(valoresInput: TipoFormulario) {
-        setMovimentos((prev) => [...prev, valoresInput])
+        const novoMovimento: TipoMovimento = {
+            ...valoresInput,
+            id: Math.random().toString(36).replace(/^0\./, '').slice(0, 8)
+        }
+        const novosMovimentos = [...movimentos, novoMovimento]
+        setMovimentos(novosMovimentos)
+        localStorage.setItem('movimentos', JSON.stringify(novosMovimentos))
         reset()
     }
 
@@ -52,18 +71,14 @@ export function MoneyFlow() {
                 <div>
                     <label htmlFor="descricao" className="flex flex-col gap-2 w-full h-25">Descrição
                         <input type="text" className="p-2 border" placeholder="Salário" {...register("descricao")} />
-                        {errors.descricao && (
-                            <span className="text-red-500 text-sm">{errors.descricao.message}</span>
-                        )}
+                        {errors.descricao && (<span className="text-red-500 text-sm">{errors.descricao.message}</span>)}
                     </label>
                 </div>
 
                 <div>
                     <label htmlFor="valor" className="flex flex-col gap-2 w-full h-25">Valor
                         <input type="text" className="p-2 border" placeholder="R$ 0.00" {...register("valor", { valueAsNumber: true })} />
-                        {errors.valor && (
-                            <span className="text-red-500 text-sm">{errors.valor.message}</span>
-                        )}
+                        {errors.valor && (<span className="text-red-500 text-sm">{errors.valor.message}</span>)}
                     </label>
                 </div>
 
@@ -83,8 +98,8 @@ export function MoneyFlow() {
             </form>
 
             <div className="mt-8">
-                {movimentos.map((movimento, index) => (
-                    <div key={index} className={`flex flex-col justify-center text-left p-3 mb-2 rounded ${movimento.tipo === "entrada" ? "bg-green-100" : "bg-red-100"}`}>
+                {movimentos.map((movimento) => (
+                    <div key={movimento.id} className={`flex flex-col justify-center text-left p-3 mb-2 rounded ${movimento.tipo === "entrada" ? "bg-green-100" : "bg-red-100"}`}>
                         <p className="text-lg">Descrição: {movimento.descricao}</p>
                         <p className="text-lg">Valor: R$ {movimento.valor.toFixed(2)}</p>
                         <p className="text-lg">Tipo: {movimento.tipo === "entrada" ? "Entrada" : "Saída"}</p>
