@@ -1,73 +1,112 @@
-# React + TypeScript + Vite
+# 🐾 PetHealth Lite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sistema simples para ajudar na organização de uma clínica veterinária 
 
-Currently, two official plugins are available:
+Projeto desenvolvido para a avaliação de **Metodologias Ágeis** —
+Curso Técnico em Desenvolvimento de Sistemas (RPV 2026).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 📌 Sobre o projeto
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+A clínica **PetHealth** precisava de um sistema básico para:
 
-## Expanding the ESLint configuration
+* Cadastrar pets e tutores
+* Agendar consultas
+* Visualizar os pacientes cadastrados
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Então foi criado esse **MVP**, usando React, aplicando conceitos de Scrum, Sprints e organização com GitHub.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 👾 Tecnologias usadas
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+* React (Vite)
+* TypeScript
+* React Router DOM
+* React Hook Form
+* Zod
+* LocalStorage
+
+---
+
+# 🗂 Organização do projeto
+
+## O projeto foi dividido em **3 Sprints**:
+
+## Sprint 1 — Cadastro de Pacientes
+
+Nessa sprint foi feita a base do sistema:
+
+* Configuração do projeto
+* Página Home
+* Formulário de cadastro de pet + tutor
+* Validação com Zod
+*  Salvamento no LocalStorage
+
+## Sprint 2 — Fluxo de Consultas
+
+Aqui foi desenvolvido o agendamento de consultas:
+
+* Médico fixo definido no código
+* Formulário de consulta
+* Associação da consulta ao pet
+* Salvamento no LocalStorage
+* Lista de consultas exibida na tela
+
+## Sprint 3 — Navegação e Dashboard
+
+Finalização do sistema:
+
+* Página de listagem de pets
+* Rotas configuradas
+* Navbar fixa
+* Contadores na Home
+* Responsividade para celular e desktop
+
+---
+
+# 💻 O que o sistema faz?
+
+* Cadastra pets e tutores
+* Agenda consultas
+* Mostra lista de pacientes
+* Mostra quantidade de pets e consultas
+* Funciona sem backend (dados salvos no navegador)
+
+---
+
+# ▶️ Como rodar o projeto
+
+```bash
+git clone <link-do-repositorio>
+cd nome-do-projeto
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Depois é só abrir no navegador:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+http://localhost:5173
+```
+
+---
+
+# 📌 Observação
+
+Os dados ficam salvos no **LocalStorage**, então se limpar o navegador os registros serão apagados.
+
+---
+
+# Autores
+
+- Camile Vitória Alves Borges
+- Gabriela Valério de Barros
+- Hugo Lagrimante Teixeira
+- João Marcos Lanzieri Ferraz
+- Vitor José Fernandes Amorim
+
+# **RPV 2026** 
+
+---
