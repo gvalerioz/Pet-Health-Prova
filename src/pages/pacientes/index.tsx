@@ -21,6 +21,7 @@ type TipoFormulario = z.infer<typeof regrasTarefas>;
 
 export function Pacientes() {
   const [pacientes, setPacientes] = useState<TipoPaciente[]>([]);
+  const [sucesso, setSucesso] = useState(false);
   useEffect(() => {
     const pacientesArmazenados = localStorage.getItem('tarefas');
     if (pacientesArmazenados === null) {
@@ -48,10 +49,17 @@ export function Pacientes() {
     setPacientes(novosPacientes);
     localStorage.setItem('tarefas', JSON.stringify(novosPacientes));
     reset();
+    setSucesso(true);
+    setTimeout(() => setSucesso(false), 3000);
   }
 
   return (
-    <div className="flex flex-col w-screen items-center justify-center p-6">
+    <div className="flex flex-col w-screen items-center justify-center p-4 md:p-6 gap-4">
+      {sucesso && (
+        <div className="w-full max-w-md bg-green-100 border border-green-600 text-green-800 px-4 py-3 rounded-xl text-center font-semibold">
+          Pet cadastrado com sucesso!
+        </div>
+      )}
       <div className="border border-gray-500/35 bg-white rounded-xl shadow-md p-8 w-full max-w-md">
         <div className="flex flex-col items-center mb-6">
           <img
@@ -137,13 +145,13 @@ export function Pacientes() {
           <div className="flex justify-end gap-8">
             <button
               type="reset"
-              className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md w-[100px]"
+              className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md w-[100px] cursor-pointer"
             >
               Limpar
             </button>
             <button
               type="submit"
-              className="bg-emerald-600 text-zinc-50 px-4 py-2 rounded-md w-[100px]"
+              className="bg-green-600 hover:bg-green-500 text-zinc-50 px-4 py-2 rounded-md w-[100px] cursor-pointer"
             >
               Cadastrar
             </button>

@@ -3,40 +3,39 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 
-interface IAjustarContato {
+interface TipoPet {
   id: string;
-  tipo: 'EXCLUIR';
+  titulo: string;
+  categoria: string;
 }
 
-const regrasContato = z.object({
-  nomeCompleto: z.string().min(1, 'Campo obrigatório'),
-  email: z.email('E-mail inválido'),
-  telefone: z
-    .string()
-    .regex(/^\d+$/, 'Telefone deve conter apenas números')
-    .min(1, 'Campo obrigatório'),
+interface TipoConsulta extends TipoFormulario {
+  id: string;
+}
+
+const regrasConsulta = z.object({
+  petId: z.string().min(1, 'Campo obrigatório'),
+  data: z.string().min(1, 'Campo obrigatório'),
+  horario: z.string().min(1, 'Campo obrigatório'),
+  motivo: z.string().min(1, 'Campo obrigatório'),
 });
 
-type TipoFormulario = z.infer<typeof regrasContato>;
-
-interface TipoContato {
-  id: string;
-  nomeCompleto: string;
-  email: string;
-  telefone: string;
-}
+type TipoFormulario = z.infer<typeof regrasConsulta>;
 
 export function Consultas() {
-  const [contatos, setContatos] = useState<TipoContato[]>([]);
-  const [mostrarModal, setMostrarModal] = useState(false);
-  const [idContatoSelecionado, setIdContatoSelecionado] = useState('');
+  const [pets, setPets] = useState<TipoPet[]>([]);
+  const [consultas, setConsultas] = useState<TipoConsulta[]>([]);
+  const [sucesso, setSucesso] = useState(false);
 
   useEffect(() => {
-    const contatosArmazenados = localStorage.getItem('contatos');
-    if (contatosArmazenados === null) {
-      return setContatos([]);
+    const petsArmazenados = localStorage.getItem('tarefas');
+    if (petsArmazenados !== null) {
+      setPets(JSON.parse(petsArmazenados));
     }
-    setContatos(JSON.parse(contatosArmazenados));
+    const consultasArmazenadas = localStorage.getItem('consultas');
+    if (consultasArmazenadas !== null) {
+      setConsultas(JSON.parse(consultasArmazenadas));
+    }
   }, []);
 
   const {
@@ -45,153 +44,142 @@ export function Consultas() {
     reset,
     formState: { errors },
   } = useForm<TipoFormulario>({
-    resolver: zodResolver(regrasContato),
+    resolver: zodResolver(regrasConsulta),
   });
 
   function enviaFormulario(valoresInput: TipoFormulario) {
-    const novoContato: TipoContato = {
+    const novaConsulta: TipoConsulta = {
       ...valoresInput,
-      id: Math.random().toString(36).substring(2, 9),
+      id: Math.random().toString(36).replace(/^0\./, '').slice(0, 8),
     };
-    const novosContatos = [...contatos, novoContato];
-    setContatos(novosContatos);
-    localStorage.setItem('contatos', JSON.stringify(novosContatos));
+    const novasConsultas = [...consultas, novaConsulta];
+    setConsultas(novasConsultas);
+    localStorage.setItem('consultas', JSON.stringify(novasConsultas));
     reset();
-  }
-
-  function ajustarContato({ id, tipo }: IAjustarContato) {
-    if (tipo === 'EXCLUIR') {
-      const novoArrayContatos = contatos.filter((contato) => contato.id !== id);
-      setContatos(novoArrayContatos);
-      localStorage.setItem('contatos', JSON.stringify(novoArrayContatos));
-    }
+    setSucesso(true);
+    setTimeout(() => setSucesso(false), 3000);
   }
 
   return (
-    <div className="flex flex-col w-screen items-center justify-center p-6">
-      <h1 className="text-3xl font-bold mb-6">ConnectHub</h1>
-      <form onSubmit={handleSubmit(enviaFormulario)} className="space-y-4">
-        <div>
-          <label
-            htmlFor="nomeCompleto"
-            className="flex flex-col gap-2 w-full h-25"
-          >
-            Nome Completo
-            <input
-              type="text"
-              className="p-2 border"
-              placeholder="João Silva"
-              {...register('nomeCompleto')}
-            />
-            {errors.nomeCompleto && (
-              <span className="text-red-500 text-sm">
-                {errors.nomeCompleto.message}
-              </span>
-            )}
-          </label>
-        </div>
-
-        <div>
-          <label htmlFor="email" className="flex flex-col gap-2 w-full h-25">
-            E-mail
-            <input
-              type="text"
-              className="p-2 border"
-              placeholder="exemplo@email.com"
-              {...register('email')}
-            />
-            {errors.email && (
-              <span className="text-red-500 text-sm">
-                {errors.email.message}
-              </span>
-            )}
-          </label>
-        </div>
-
-        <div>
-          <label htmlFor="telefone" className="flex flex-col gap-2 w-full h-25">
-            Telefone
-            <input
-              type="text"
-              className="p-2 border"
-              placeholder="(00) 0000-0000"
-              {...register('telefone')}
-            />
-            {errors.telefone && (
-              <span className="text-red-500 text-sm">
-                {errors.telefone.message}
-              </span>
-            )}
-          </label>
-        </div>
-
-        <div className="flex justify-end gap-8">
-          <button
-            type="reset"
-            className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md w-[100px]"
-          >
-            Limpar
-          </button>
-          <button
-            type="submit"
-            className="bg-blue-600 text-zinc-50 px-4 py-2 rounded-md w-[100px]"
-          >
-            Adicionar
-          </button>
-        </div>
-      </form>
-
-      <div className="mt-10">
-        {contatos.map((contato) => (
-          <div
-            key={contato.id}
-            className="flex justify-between items-center bg-gray-100 p-3 mb-2 rounded gap-8"
-          >
-            <div className="flex flex-col">
-              <p className="text-lg">Nome: {contato.nomeCompleto}</p>
-              <p className="text-lg">E-mail: {contato.email}</p>
-              <p className="text-lg">Telefone: {contato.telefone}</p>
-            </div>
-            <button
-              className="bg-red-500 text-zinc-50 px-3 py-1 rounded-md"
-              onClick={() => {
-                setIdContatoSelecionado(contato.id);
-                setMostrarModal(true);
-              }}
-            >
-              Apagar
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {mostrarModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col gap-2">
-            <h2 className="text-xl font-bold">Confirmar exclusão</h2>
-            <p>Deseja realmente apagar este contato?</p>
-            <div className="flex justify-end gap-4">
-              <button
-                className="bg-gray-300 px-4 py-2 rounded-md"
-                onClick={() => setMostrarModal(false)}
-              >
-                {' '}
-                Não
-              </button>
-              <button
-                className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md"
-                onClick={() => {
-                  ajustarContato({ id: idContatoSelecionado, tipo: 'EXCLUIR' });
-                  setMostrarModal(false);
-                }}
-              >
-                {' '}
-                Sim
-              </button>
-            </div>
-          </div>
+    <div className="flex flex-col w-screen items-center justify-center p-4 md:p-6 gap-6">
+      {sucesso && (
+        <div className="w-full max-w-md bg-green-100 border border-green-600 text-green-800 px-4 py-3 rounded-xl text-center font-semibold">
+          Consulta agendada com sucesso!
         </div>
       )}
+      <div className="border border-gray-500/35 bg-white rounded-xl shadow-md p-6 w-full max-w-md">
+        <div className="flex items-center gap-4">
+          <img
+            src="./public/doctor.png"
+            alt="Médico Veterinário"
+            className="w-12 h-12"
+          />
+          <div>
+            <h2 className="text-xl font-bold text-gray-800">Dr. Silva</h2>
+            <p className="text-gray-500 text-sm">CRMV: 12345</p>
+            <p className="text-gray-500 text-sm">Clínica Geral Veterinária</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border border-gray-500/35 bg-white rounded-xl shadow-md p-8 w-full max-w-md">
+        <div className="flex flex-col items-center mb-6">
+          <img
+            src="./public/calendar.png"
+            alt="Agendar Consulta"
+            className="w-12 h-12 mb-3"
+          />
+          <h1 className="text-3xl font-bold text-gray-800">Agendar Consulta</h1>
+          <p className="text-gray-500 mt-1 text-center">
+            Selecione o pet e preencha os detalhes da consulta.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit(enviaFormulario)} className="space-y-4">
+          <div>
+            <label htmlFor="petId" className="flex flex-col gap-2 w-full">
+              Pet
+              <select {...register('petId')} className="w-full p-2 border">
+                <option value="">Selecione o pet</option>
+                {pets.map((pet) => (
+                  <option key={pet.id} value={pet.id}>
+                    {pet.titulo} ({pet.categoria})
+                  </option>
+                ))}
+              </select>
+              {errors.petId && (
+                <span className="text-red-500 text-sm">
+                  {errors.petId.message}
+                </span>
+              )}
+            </label>
+          </div>
+
+          <div>
+            <label htmlFor="data" className="flex flex-col gap-2 w-full">
+              Data
+              <input
+                type="date"
+                className="p-2 border"
+                {...register('data')}
+              />
+              {errors.data && (
+                <span className="text-red-500 text-sm">
+                  {errors.data.message}
+                </span>
+              )}
+            </label>
+          </div>
+
+          <div>
+            <label htmlFor="horario" className="flex flex-col gap-2 w-full">
+              Horário
+              <input
+                type="time"
+                className="p-2 border"
+                {...register('horario')}
+              />
+              {errors.horario && (
+                <span className="text-red-500 text-sm">
+                  {errors.horario.message}
+                </span>
+              )}
+            </label>
+          </div>
+
+          <div>
+            <label htmlFor="motivo" className="flex flex-col gap-2 w-full">
+              Motivo
+              <textarea
+                className="p-2 border w-full"
+                placeholder="Descreva o motivo da consulta..."
+                rows={3}
+                {...register('motivo')}
+              />
+              {errors.motivo && (
+                <span className="text-red-500 text-sm">
+                  {errors.motivo.message}
+                </span>
+              )}
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-8">
+            <button
+              type="reset"
+              className="bg-red-500 text-zinc-50 px-4 py-2 rounded-md w-[100px] cursor-pointer"
+            >
+              Limpar
+            </button>
+            <button
+              type="submit"
+              className="bg-green-600 hover:bg-green-500 text-zinc-50 px-4 py-2 rounded-md w-[100px] cursor-pointer"
+            >
+              Agendar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
