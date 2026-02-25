@@ -1,16 +1,17 @@
 interface CardPropriedades {
   titulo: string;
   descricao: string;
+  icone?: string;
 }
 
-export function Cards({ titulo, descricao }: CardPropriedades) {
+export function Cards({ titulo, descricao, icone }: CardPropriedades) {
   return (
     <>
       <div className="border border-gray-500/35 flex flex-col items-center justify-center bg-white hover:shadow-2xl hover:shadow-gray-400 w-80 h-80 rounded-xl gap-4 p-6">
         <div className="text-gray-800 text-2xl text-bold text-center mb-2">
           <img
-            src="./public/logo.png"
-            alt="Logo do PetHeath Life"
+            src={icone ?? './public/logo.png'}
+            alt={titulo}
             className="w-12 h-12 mx-auto mb-2"
           />
           <p> {titulo} </p>

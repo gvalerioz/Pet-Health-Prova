@@ -18,18 +18,21 @@ export function Home() {
           <Cards
             titulo="Cadastrar Pet"
             descricao="Registro de novos pets e seus tutores no sistema."
+            icone="./public/logo.png"
           />
         </NavLink>
         <NavLink to="/consultas">
           <Cards
             titulo="Agendar Consultas"
             descricao="Marque consultas veterinárias para seus pacientes."
+            icone="./public/calendar.png"
           ></Cards>
         </NavLink>
         <NavLink to="/listagem">
           <Cards
             titulo="Ver Pacientes"
             descricao="Visualize todos os paciene cadastrados."
+            icone="./public/clipboard.png"
           ></Cards>
         </NavLink>
       </div>
