@@ -15,7 +15,7 @@ A clínica **PetHealth** precisava de um sistema básico para:
 * Agendar consultas
 * Visualizar os pacientes cadastrados
 
-Então foi criado esse **MVP**, usando React, aplicando conceitos de Scrum, Sprints e organização com GitHub.
+Então foi criado esse **MVP**, usando React, aplicando conceitos de Kanban, Sprints e organização com GitHub.
 
 ---
 
